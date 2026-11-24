@@ -46,6 +46,12 @@ jobs:
             docker compose -p act -f /opt/act-src/docker-compose.yml --project-directory /opt/act-src up -d --build
             docker compose -p act -f /opt/act-src/docker-compose.yml --project-directory /opt/act-src ps
 
+            # Schema incremental em banco já existente (initdb só roda na 1ª criação do volume)
+            docker exec -i act-postgres \
+              psql -U act -d act -v ON_ERROR_STOP=1 \
+              < /opt/act-src/app/sql/003_patient_accounts.sql || true
+            docker compose -p act -f /opt/act-src/docker-compose.yml --project-directory /opt/act-src up -d api
+
             for i in 1 2 3 4 5 6 7 8 9 10 11 12 15 18 20; do
               html=$(curl -fsS http://127.0.0.1:8088/ || true)
               if echo "$html" | grep -F 'id="authFormBox"' >/dev/null; then
