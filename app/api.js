@@ -48,6 +48,21 @@
       }
     },
 
+    consumeSso() {
+      try {
+        const params = new URLSearchParams(location.search);
+        const sso = params.get("sso");
+        if (!sso) return;
+        this.saveSession(sso, this.user);
+        params.delete("sso");
+        const q = params.toString();
+        history.replaceState(null, "", location.pathname + (q ? "?" + q : "") + location.hash);
+        this.me()
+          .then((user) => this.saveSession(sso, user))
+          .catch(() => {});
+      } catch (e) {}
+    },
+
     saveSession(token, user) {
       this.token = token;
       this.user = user;
@@ -181,5 +196,6 @@
   };
 
   Api.load();
+  Api.consumeSso();
   global.ActSquadApi = Api;
 })(window);
